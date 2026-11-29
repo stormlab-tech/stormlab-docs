@@ -72,6 +72,25 @@ svg {
   flex: 0 0 auto;
 }
 
+.chart-example {
+  margin: 1.5rem 0 2rem;
+}
+
+.chart-example img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #10141d;
+}
+
+.chart-example figcaption {
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .icon-sprite {
   position: absolute;
   width: 0;

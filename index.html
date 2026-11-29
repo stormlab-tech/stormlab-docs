@@ -312,7 +312,7 @@
         </div>
 
         <div class="toolbar route-toolbar">
-          <span class="tag">16 GET + 1 POST</span>
+          <span class="tag">17 GET + 1 POST</span>
           <label class="search-field">
             <svg aria-hidden="true"><use href="#i-search"/></svg>
             <input id="route-search" type="search" placeholder="Фильтр маршрутов…" aria-label="Фильтр маршрутов">
@@ -329,6 +329,7 @@
               <tr><td><span class="method">GET</span></td><td><code>/api/storm/{city}</code></td><td><code>X-API-Key</code></td><td>Отчёт по названию города</td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/chart/profile</code></td><td><code>X-API-Key</code></td><td>PNG вертикального профиля</td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/chart/skewt</code></td><td><code>X-API-Key</code></td><td>PNG Skew-T</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/chart/meteogram</code></td><td><code>X-API-Key</code></td><td>PNG severe-метеограммы на 48 часов: термодинамика, ветер/сдвиг, CAPE/CIN, STP/SCP и шкала угрозы</td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/radar</code></td><td><code>X-API-Key</code></td><td>PNG радара</td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/radar/{city}</code></td><td><code>X-API-Key</code></td><td>PNG радара по городу</td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/radar/meta</code></td><td><code>X-API-Key</code></td><td>Метаданные кадра RainViewer</td></tr>
@@ -365,6 +366,27 @@
             </tbody>
           </table>
         </div>
+
+        <h3>Визуальные контракты</h3>
+        <p>Примеры ниже построены штатными рендерерами StormLab для <strong>Oklahoma City, USA</strong> (<code>lat=35.4676</code>, <code>lon=-97.5164</code>) на живых данных Open-Meteo и RainViewer.</p>
+
+        <h4>Skew-T</h4>
+        <figure class="chart-example">
+          <img src="assets/img/example_skewt.png" alt="Skew-T Log-P диаграмма и годограф для Oklahoma City" width="1665" height="1509" loading="lazy">
+          <figcaption>Skew-T Log-P: температурный профиль, точка росы, парцель, CAPE/CIN, LCL/LFC/EL и ветровые указатели; ниже — годограф и условия у поверхности. Использован модельный fallback без реального зонда.</figcaption>
+        </figure>
+
+        <h4>Meteogram</h4>
+        <figure class="chart-example">
+          <img src="assets/img/example_meteogram.png" alt="Пятипанельная severe-метеограмма для Oklahoma City на 48 часов" width="1789" height="2362" loading="lazy">
+          <figcaption>Severe-метеограмма на 48 часов: термодинамика (T2m, Td2m, LCL), ветер/порывы и bulk shear 0–6 км, энергия SBCAPE/MUCAPE, индексы STP/SCP и шкала угрозы 0–5. Формат ответа — <code>image/png</code>.</figcaption>
+        </figure>
+
+        <h4>Radar</h4>
+        <figure class="chart-example">
+          <img src="assets/img/example_radar.png" alt="Радарный кадр RainViewer с отметкой Oklahoma City" width="600" height="600" loading="lazy">
+          <figcaption>Радарный кадр RainViewer для Oklahoma City: отметка города в центре, осадки по выбранной цветовой шкале. На приведённом живом кадре эхо над городом может отсутствовать — это метеорологические данные, а не ошибка рендера.</figcaption>
+        </figure>
 
         <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/api.py" target="_blank" rel="noopener noreferrer">api.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/config.py" target="_blank" rel="noopener noreferrer">config.py</a>.</p>
       </section>
@@ -521,8 +543,19 @@ uv run python bot.py</code></pre>
           Для REST нужен <code>API_ACCESS_KEY</code> не короче 16 символов. Без настроенного ключа защищённые маршруты возвращают <code>401</code>; <code>/api/health</code> остаётся публичным.
         </div>
 
+        <h3>CI/CD</h3>
+        <p>Проект покрыт <strong>333+ тестами</strong>. GitHub Actions запускает проверки на каждый push в <code>main</code> и на каждый pull request в <code>main</code>:</p>
+        <ul class="plain-list">
+          <li><code>ruff</code> — поиск неиспользуемых импортов и локальных переменных, затем полный профиль линтинга.</li>
+          <li><code>mypy</code> — постепенный профиль для <code>stormlab</code>, отдельная проверка launcher и полного проекта.</li>
+          <li><code>pytest</code> — матрица Linux/Windows и Python 3.12/3.13 с покрытием кода и обязательным порогом 64%; отдельно запускаются headless-тесты launcher.</li>
+          <li><code>docker build</code> — сборка production-образа из <code>Dockerfile</code>.</li>
+          <li>Дополнительно: Bandit для высоких и средних рисков, smoke-импорт <code>bot</code>/<code>api</code> и проверка синхронизации agent adapters.</li>
+        </ul>
+        <p>Также настроен ручной запуск workflow через <code>workflow_dispatch</code>. Точное количество выполняемых тестов зависит от платформы и окружения.</p>
+
         <h3>Docker / Compose</h3>
-        <p>Compose поднимает API и Telegram-клиент, монтирует <code>data/</code> и <code>logs/</code> и проверяет <code>/api/health</code>.</p>
+        <p>Перед запуском создайте <code>.env</code> из <code>.env.example</code> и укажите токен Telegram-бота и <code>API_ACCESS_KEY</code> не короче 16 символов.</p>
         <div class="code-block">
           <pre><code>docker-compose up -d
 docker-compose down
@@ -531,6 +564,16 @@ docker-compose down
 make docker-up
 make docker-down</code></pre>
         </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Сервис</th><th>Назначение</th></tr></thead>
+            <tbody>
+              <tr><td><code>api</code></td><td>FastAPI REST API на порту 8000. Healthcheck проверяет <code>/api/health</code>.</td></tr>
+              <tr><td><code>telegram_bot</code></td><td>Telegram-клиент, запускаемый как <code>python bot.py</code>; стартует после healthy-состояния API.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Оба сервиса монтируют <code>data/</code> для SQLite и <code>logs/</code> для журналов и перезапускаются при сбое согласно <code>restart: unless-stopped</code>.</p>
 
         <h3>Makefile</h3>
         <div class="table-wrap">
