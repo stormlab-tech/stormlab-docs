@@ -654,14 +654,10 @@ main header[id],
 main article[id] { scroll-margin-top: calc(var(--topbar-height) + 20px); }
 
 @media (max-width: 1100px) {
-  .docs-shell { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .topbar-inner { padding: 0 20px; }
+  .docs-shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 20px; }
   .sidebar { display: none; }
   .content { max-width: none; padding-top: 34px; }
-}
-
-@media (max-width: 820px) {
-  .topbar-inner { padding: 0 20px; }
-  .docs-shell { padding: 0 20px; }
   .topnav {
     position: absolute;
     top: calc(var(--topbar-height) - 1px);
