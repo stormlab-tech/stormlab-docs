@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="StormLab documentation: severe convective analytics engine, meteorological indices, REST API, StormReport v1, alerts and deployment.">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>StormLab — документация</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H4V4Z"/><path d="M20 4h-4a3 3 0 0 0-3 3v14a4 4 0 0 1 4-2h3V4Z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.82c.85 0 1.71.11 2.51.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M19.5 5.5A16 16 0 0 0 15.4 4l-.5 1a12 12 0 0 0-5.8 0l-.5-1a16 16 0 0 0-4.1 1.5C2.5 9 1.8 12.4 2.1 15.7A16 16 0 0 0 7.4 18l1-1.6c-.6-.2-1.2-.5-1.7-.8l.4-.3a11 11 0 0 0 9.8 0l.4.3c-.5.3-1.1.6-1.7.8l1 1.6a16 16 0 0 0 5.3-2.3c.4-3.8-.7-7.1-2.4-10.2Z"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></symbol>
+    <symbol id="i-docker" viewBox="0 0 24 24"><path d="M3 13h18v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-5Z"/><path d="M7 13V9h3v4"/><path d="M11 13V7h3v6"/><path d="M15 13V9h3v4"/><path d="M3 15H1"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="StormLab documentation">
+        <span class="brand-mark"><svg aria-hidden="true"><use href="#i-book"/></svg></span>
+        <span>StormLab <span class="brand-muted">docs</span></span>
+      </a>
+      <nav class="topnav" id="topnav" aria-label="Верхняя навигация">
+        <a href="#architecture">Обзор</a>
+        <a href="#api">API</a>
+        <a href="#launch">Запуск</a>
+        <a href="https://github.com/stormlab-tech/StormLab" target="_blank" rel="noopener noreferrer">Код</a>
+        <a href="https://discord.gg/WN933MTZm" target="_blank" rel="noopener noreferrer">Discord</a>
+      </nav>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="topnav" aria-label="Открыть меню">
+        <svg aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="docs-shell">
+    <aside class="sidebar" aria-label="Навигация по документации">
+      <div class="sidebar-inner">
+        <p class="sidebar-label">Документация</p>
+        <nav class="side-nav">
+          <div class="nav-group">
+            <p>Обзор</p>
+            <a href="#architecture">Архитектура</a>
+          </div>
+          <div class="nav-group">
+            <p>Справочник</p>
+            <a href="#indices">Индексы и правила</a>
+            <a class="nav-sub" href="#thermodynamics">Термодинамика</a>
+            <a class="nav-sub" href="#dynamics">Динамика</a>
+            <a class="nav-sub" href="#composites">Композиты</a>
+            <a class="nav-sub" href="#season">Сезон и угроза</a>
+          </div>
+          <div class="nav-group">
+            <p>Контракты</p>
+            <a href="#api">REST API</a>
+            <a href="#dto">StormReport v1</a>
+            <a href="#alerts">Алерты</a>
+          </div>
+          <div class="nav-group">
+            <p>Эксплуатация</p>
+            <a href="#launch">Запуск</a>
+            <a href="#limits">Ограничения</a>
+            <a href="#support">Ссылки и поддержка</a>
+          </div>
+        </nav>
+        <div class="sidebar-note">
+          <span class="status-dot" aria-hidden="true"></span>
+          Статическая документация. Запросов к API нет.
+        </div>
+      </div>
+    </aside>
+
+    <main id="content" class="content">
+      <header class="doc-header" id="top">
+        <p class="eyebrow">Severe convective analytics engine</p>
+        <h1>StormLab documentation</h1>
+        <p class="lead">StormLab рассчитывает метеорологические индексы, строит графики и передаёт единый результат в Telegram, Discord и REST API. Метеорологическая политика находится только в ядре; адаптеры её не дублируют.</p>
+        <dl class="meta-grid">
+          <div><dt>Контракт</dt><dd>StormReport v1 · schema 1.0</dd></div>
+          <div><dt>API</dt><dd>1.0.0 · FastAPI</dd></div>
+          <div><dt>Клиенты</dt><dd>Telegram · Discord · REST</dd></div>
+          <div><dt>Сайт</dt><dd>Static · без внешних CDN</dd></div>
+        </dl>
+        <div class="callout">
+          <strong>Источник истины.</strong> Факты на этой странице сверены с кодом StormLab и <code>docs/plans/FACADE_FACTS.md</code>. Спорные или неподтверждённые утверждения не публикуются.
+        </div>
+      </header>
+
+      <section class="doc-section" id="architecture">
+        <div class="section-title">
+          <span class="section-number">01</span>
+          <div>
+            <h2>Архитектура</h2>
+            <p>Одно метеорологическое ядро и три клиента с общим каноническим DTO.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Пакет</th><th>Ответственность</th></tr></thead>
+            <tbody>
+              <tr><td><code>stormlab/core</code></td><td>Термодинамика, динамика, effective layer, STP/SCP, сезонный режим и threat score.</td></tr>
+              <tr><td><code>stormlab/clients</code></td><td>Open-Meteo, OpenWeatherMap, геокодинг, Wyoming/IGRA2 и RainViewer.</td></tr>
+              <tr><td><code>stormlab/render</code></td><td>Вертикальные профили, Skew-T Log-P, PNG-радар и meteogram.</td></tr>
+              <tr><td><code>stormlab/ai</code></td><td>Оркестрация провайдеров, детерминированный local fallback и системный промпт.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Клиенты</h3>
+        <ul class="plain-list">
+          <li><strong>StormLab Telegram</strong> — встроенный клиент, HTML-рендеринг и подписки.</li>
+          <li><strong>StormLab Discord</strong> — отдельный репозиторий и тонкий REST-клиент.</li>
+          <li><strong>StormLab REST API</strong> — read-only фасад с каноническим <code>dto</code> v1.</li>
+        </ul>
+
+        <div class="callout subtle">
+          <strong>Границы пакетов.</strong> <code>stormlab</code>, <code>stormlab/core</code>, <code>stormlab/clients</code>, <code>stormlab/render</code> и <code>stormlab/ai</code> — регулярные пакеты с <code>__init__.py</code>. <code>launcher/</code> — независимый операторский пакет и не импортирует <code>stormlab</code>.
+        </div>
+
+        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/storm_indices.py" target="_blank" rel="noopener noreferrer">storm_indices.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/api.py" target="_blank" rel="noopener noreferrer">api.py</a>, <a href="https://github.com/stormlab-tech/stormlab-discord" target="_blank" rel="noopener noreferrer">stormlab-discord</a>.</p>
+      </section>
+
+      <section class="doc-section" id="indices">
+        <div class="section-title">
+          <span class="section-number">02</span>
+          <div>
+            <h2>Индексы и правила</h2>
+            <p>Справочник по формулам, порогам и границам интерпретации.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Фильтр индексов">
+            <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+            <button class="filter-button" type="button" data-filter="thermo" aria-pressed="false">Термодинамика</button>
+            <button class="filter-button" type="button" data-filter="dynamics" aria-pressed="false">Динамика</button>
+            <button class="filter-button" type="button" data-filter="composite" aria-pressed="false">Композиты</button>
+            <button class="filter-button" type="button" data-filter="season" aria-pressed="false">Сезон и угроза</button>
+          </div>
+        </div>
+
+        <div class="reference-grid">
+          <article class="reference-entry" id="thermodynamics" data-category="thermo">
+            <h3>CAPE / CIN / LCL</h3>
+            <p>CAPE рассчитывается по цепочке MU → ML → SB через MetPy. CIN описывает ингибирование, LCL — высоту базы облака.</p>
+            <ul>
+              <li>MU CAPE предпочтительнее ML и SB при наличии данных.</li>
+              <li>LCL в отчёте может храниться в гПа; производная высота — в метрах.</li>
+              <li>Отсутствующее значение не подменяется нулём.</li>
+            </ul>
+          </article>
+
+          <article class="reference-entry" data-category="thermo">
+            <h3>Устойчивость</h3>
+            <p>Набор индексов устойчивости дополняет CAPE/CIN и помогает отличить слабую, умеренную и сильную нестабильность.</p>
+            <ul>
+              <li>K-Index и Total Totals.</li>
+              <li>Lifted Index и Showalter Index.</li>
+              <li>SWEAT и mid-layer spread.</li>
+            </ul>
+          </article>
+
+          <article class="reference-entry" id="dynamics" data-category="dynamics">
+            <h3>Shear / SRH / storm motion</h3>
+            <p>Bulk shear 0–6 км и 0–3 км, SRH, Bunkers storm motion, EHI и BRN характеризуют динамику и потенциал организованных гроз.</p>
+            <ul>
+              <li>6BWD участвует в fixed STP.</li>
+              <li>SRH 0–1 км участвует в fixed STP.</li>
+              <li>EHI и BRN описывают комбинацию CAPE и сдвига.</li>
+            </ul>
+          </article>
+
+          <article class="reference-entry" data-category="thermo dynamics">
+            <h3>DCAPE</h3>
+            <p>Downdraft CAPE оценивает потенциал нисходящих потоков, шквалов и микропорывов.</p>
+            <ul>
+              <li>&lt; 1000 Дж/кг — умеренные нисходящие потоки.</li>
+              <li>1000–1499 Дж/кг — риск сильных шквалов.</li>
+              <li>≥ 1500 Дж/кг — высокий риск микропорывов.</li>
+            </ul>
+          </article>
+
+          <article class="reference-entry" id="composites" data-category="composite">
+            <h3>Fixed STP</h3>
+            <p>Surface-based STP по SPC: sbCAPE, sbLCL, SRH 0–1 км и 6BWD. CIN в формулу не входит.</p>
+            <div class="formula">(sbCAPE / 1500) · LCL-term · (SRH01 / 150) · (6BWD / 20)</div>
+            <ul>
+              <li>6BWD &lt; 12.5 м/с → 0.</li>
+              <li>6BWD &gt; 30 м/с → коэффициент 1.5.</li>
+              <li>sbLCL &lt; 1000 м → LCL-term = 1.</li>
+            </ul>
+          </article>
+
+          <article class="reference-entry" data-category="composite">
+            <h3>Fixed SCP — локальная эвристика</h3>
+            <p><code>scp_fixed_local</code> использует CAPE, SRH, 6BWD и CIN. Это screening-эвристика StormLab, а не SPC SCP.</p>
+            <ul>
+              <li>Название и интерпретация не должны выдавать её за канонический SPC SCP.</li>
+              <li>Канонический SCP рассчитывается отдельно по effective-layer ингредиентам.</li>
+            </ul>
+          </article>
+
+          <article class="reference-entry" data-category="composite">
+            <h3>Effective STP / SCP</h3>
+            <p>Effective STP использует mlCAPE/mlLCL/mlCIN, ESRH и EBWD. Effective SCP использует muCAPE/muCIN, ESRH и EBWD.</p>
+            <ul>
+              <li>STP: EBWD &lt; 12.5 → 0; &gt; 30 → cap 1.5.</li>
+              <li>STP = 0, если effective inflow base выше поверхности.</li>
+              <li>SCP: EBWD 10–20 м/с; CIN-term = −40 / muCIN.</li>
+            </ul>
+          </article>
+
+          <article class="reference-entry" data-category="composite">
+            <h3>Effective inflow layer</h3>
+            <p>Первый непрерывный слой, где все поднимаемые частицы удовлетворяют условиям SPC.</p>
+            <ul>
+              <li>CAPE ≥ 100 Дж/кг.</li>
+              <li>CIN ≥ −250 Дж/кг.</li>
+              <li>Минимальная глубина слоя — 50 м.</li>
+              <li>EBWD: от effective inflow base до 50 % высоты EL MU-парцеля.</li>
+            </ul>
+          </article>
+
+          <article class="reference-entry" id="season" data-category="season">
+            <h3>Сезонный режим</h3>
+            <p>Режим <code>warm</code>/<code>cool</code> определяется по широте и UTC-месяцу; для Южного полушария месяцы инвертируются.</p>
+            <ul>
+              <li>Границы 45°/55° — календарная эвристика.</li>
+              <li>Апрель и октябрь — переходные месяцы.</li>
+              <li>Пороги применяются к отчёту и алертам.</li>
+            </ul>
+          </article>
+
+          <article class="reference-entry" data-category="season">
+            <h3>Шкала угрозы 0–5</h3>
+            <p>Итоговый score отчёта ограничен диапазоном 0–5. Это не gate для алерта: алерт использует отдельные сезонные условия.</p>
+            <div class="table-wrap compact">
+              <table>
+                <thead><tr><th>Балл</th><th>Уровень</th></tr></thead>
+                <tbody>
+                  <tr><td>0</td><td>minimal</td></tr>
+                  <tr><td>1</td><td>marginal</td></tr>
+                  <tr><td>2</td><td>significant</td></tr>
+                  <tr><td>3</td><td>enhanced</td></tr>
+                  <tr><td>4</td><td>high</td></tr>
+                  <tr><td>5</td><td>extreme</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <h3>Сезонные пороги</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Порог</th><th>warm</th><th>cool</th><th>Назначение</th></tr></thead>
+            <tbody>
+              <tr><td><code>cape_min</code></td><td>1000 Дж/кг</td><td>200 Дж/кг</td><td>Сезонное условие опасной погоды</td></tr>
+              <tr><td><code>shear06_min</code></td><td>15 м/с</td><td>20 м/с</td><td>Сдвиг 0–6 км</td></tr>
+              <tr><td><code>lcl_max</code></td><td>1500 м</td><td>2500 м</td><td>Максимальная высота LCL для условия алерта</td></tr>
+              <tr><td><code>cin_max</code></td><td>150 Дж/кг</td><td>100 Дж/кг</td><td>Максимальный модуль CIN для условия алерта</td></tr>
+              <tr><td><code>CAPE_FLOOR</code></td><td>250 Дж/кг</td><td>100 Дж/кг</td><td>Ранний выход «есть ли конвекция»</td></tr>
+              <tr><td>Первый балл threat score</td><td>250 Дж/кг</td><td>150 Дж/кг</td><td>Только score отчёта, не алерт</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout subtle">
+          <strong>Три разных CAPE-механизма не объединяются.</strong> <code>CAPE_FLOOR</code>, сезонный <code>cape_min</code> и первый балл <code>calculate_threat_level</code> решают разные задачи. Это предотвращает потерю cool-season конвекции с CAPE 200–250 Дж/кг.
+        </div>
+
+        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/storm_indices.py" target="_blank" rel="noopener noreferrer">storm_indices.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/effective_layer.py" target="_blank" rel="noopener noreferrer">effective_layer.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/season_regime.py" target="_blank" rel="noopener noreferrer">season_regime.py</a>.</p>
+      </section>
+
+      <section class="doc-section" id="api">
+        <div class="section-title">
+          <span class="section-number">03</span>
+          <div>
+            <h2>REST API</h2>
+            <p>Read-only FastAPI-фасад над единым StormReport v1.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Правило</th><th>Значение</th></tr></thead>
+            <tbody>
+              <tr><td>Аутентификация</td><td><code>X-API-Key</code> обязателен для всех <code>/api/*</code>, кроме <code>/api/health</code>, включая <code>/api/version</code>.</td></tr>
+              <tr><td>Сравнение ключа</td><td><code>hmac.compare_digest</code>; ключ короче 16 символов не допускается.</td></tr>
+              <tr><td>Rate limit</td><td>60 запросов за 60 секунд на ключ, скользящее окно, process-local.</td></tr>
+              <tr><td>CORS</td><td><code>ALLOWED_ORIGINS</code> — список через запятую. <code>OPTIONS</code> не требует ключа и не списывает квоту.</td></tr>
+              <tr><td>Публичная документация</td><td><code>/docs</code>, <code>/redoc</code>, <code>/openapi.json</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="toolbar route-toolbar">
+          <span class="tag">16 GET + 1 POST</span>
+          <label class="search-field">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="route-search" type="search" placeholder="Фильтр маршрутов…" aria-label="Фильтр маршрутов">
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table id="route-table">
+            <thead><tr><th>Метод</th><th>Путь</th><th>Доступ</th><th>Назначение</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method">GET</span></td><td><code>/api/health</code></td><td>публичный</td><td>Быстрый health-check</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/geocode</code></td><td><code>X-API-Key</code></td><td>Город → координаты</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/storm</code></td><td><code>X-API-Key</code></td><td>Отчёт по координатам</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/storm/{city}</code></td><td><code>X-API-Key</code></td><td>Отчёт по названию города</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/chart/profile</code></td><td><code>X-API-Key</code></td><td>PNG вертикального профиля</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/chart/skewt</code></td><td><code>X-API-Key</code></td><td>PNG Skew-T</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/radar</code></td><td><code>X-API-Key</code></td><td>PNG радара</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/radar/{city}</code></td><td><code>X-API-Key</code></td><td>PNG радара по городу</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/radar/meta</code></td><td><code>X-API-Key</code></td><td>Метаданные кадра RainViewer</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/skewt/meta</code></td><td><code>X-API-Key</code></td><td>Уровни давления и радиус сравнения</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/soundings</code></td><td><code>X-API-Key</code></td><td>Ближайшие станции Wyoming/IGRA2</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/ai-analysis</code></td><td><code>X-API-Key</code></td><td>AI-анализ; GET возвращает 405</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/time-offsets</code></td><td><code>X-API-Key</code></td><td>Справочник time_index</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/version</code></td><td><code>X-API-Key</code></td><td>Версия API; ключ обязателен</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/public-config</code></td><td><code>X-API-Key</code></td><td>Несекретные настройки</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/regime</code></td><td><code>X-API-Key</code></td><td>Сезонный режим и пороги</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/health/verbose</code></td><td><code>X-API-Key</code></td><td>Версия, uptime, пути, наличие SQLite</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout subtle">
+          <strong>Важно:</strong> маршрута <code>/api/skewt/{city}</code> нет. PNG Skew-T строится через <code>/api/chart/skewt</code>. <code>/api/version</code> не является публичным.
+        </div>
+
+        <div class="code-block">
+          <pre><code>curl -H "X-API-Key: &lt;API_ACCESS_KEY&gt;" \
+  "http://127.0.0.1:8000/api/storm?lat=55.75&amp;lon=37.62&amp;time_index=0"</code></pre>
+        </div>
+
+        <h3>Ошибки</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Код</th><th>Когда возвращается</th></tr></thead>
+            <tbody>
+              <tr><td><code>401</code></td><td>Ключ не передан, неверен или не настроен.</td></tr>
+              <tr><td><code>422</code></td><td>Невалидные параметры или нет данных за время.</td></tr>
+              <tr><td><code>429</code></td><td>Превышен лимит 60 запросов в минуту; есть <code>Retry-After</code>.</td></tr>
+              <tr><td><code>503</code></td><td>Источник данных или радар временно недоступен.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/api.py" target="_blank" rel="noopener noreferrer">api.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/config.py" target="_blank" rel="noopener noreferrer">config.py</a>.</p>
+      </section>
+
+      <section class="doc-section" id="dto">
+        <div class="section-title">
+          <span class="section-number">04</span>
+          <div>
+            <h2>StormReport v1</h2>
+            <p>Канонический контракт для структурированных клиентов.</p>
+          </div>
+        </div>
+
+        <div class="two-column">
+          <div class="code-block">
+            <pre><code>{
+  "city": "Москва",
+  "timestamp": "2026-11-29 12:00 UTC",
+  "source": "Open-Meteo",
+  "report": { "cape": 0.0, "regime": "cool" },
+  "formatted_text": "&lt;b&gt;...&lt;/b&gt;",
+  "formatted_text_format": "HTML",
+  "dto": {
+    "schema_version": "1.0",
+    "location": "Москва",
+    "valid_time": "2026-11-29T12:00:00Z",
+    "season_regime": "cool",
+    "indices": {
+      "cape": 0.0,
+      "cin": null,
+      "lcl": null,
+      "stp": 0.0,
+      "stp_eff": null,
+      "scp": 0.0,
+      "scp_eff": null,
+      "dcape": null
+    },
+    "threat": {
+      "level": "minimal",
+      "score": 0.0,
+      "reasons": []
+    },
+    "data_quality": {
+      "source": "Open-Meteo",
+      "stale": false,
+      "warnings": []
+    },
+    "rendered": {
+      "format": "HTML",
+      "text": "&lt;b&gt;...&lt;/b&gt;"
+    }
+  }
+}</code></pre>
+          </div>
+          <div>
+            <ul class="contract-list">
+              <li><strong>Аддитивное развитие.</strong> Клиент игнорирует неизвестные поля и не считает список индексов исчерпывающим.</li>
+              <li><strong><code>null</code> → «н/д».</strong> Отсутствующее значение не равно нулю. <code>0.0</code> — корректное числовое значение.</li>
+              <li><strong>Telegram HTML.</strong> <code>formatted_text</code> и <code>dto.rendered.text</code> — HTML, не Markdown и не plain text.</li>
+              <li><strong>Единый источник.</strong> <code>dto</code> собирается из готового отчёта; метеоиндексы повторно не рассчитываются.</li>
+              <li><strong>Качество данных.</strong> <code>data_quality.stale</code> и <code>warnings</code> должны быть видны в UI.</li>
+            </ul>
+            <div class="callout subtle">
+              <strong>Discord embed.</strong> Максимум 25 полей, 1024 символа в значении поля и 6000 символов суммарно. Telegram HTML не отправляется как embed-контент.
+            </div>
+          </div>
+        </div>
+
+        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/api.py" target="_blank" rel="noopener noreferrer">DTO models</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/text_format.py" target="_blank" rel="noopener noreferrer">text_format.py</a>, <a href="https://github.com/stormlab-tech/stormlab-discord/blob/main/tests/test_contract_v1.py" target="_blank" rel="noopener noreferrer">Discord contract tests</a>.</p>
+      </section>
+
+      <section class="doc-section" id="alerts">
+        <div class="section-title">
+          <span class="section-number">05</span>
+          <div>
+            <h2>Алерты</h2>
+            <p>Сезонные условия, кулдаун и фоновый housekeeping.</p>
+          </div>
+        </div>
+
+        <p>Подписки остаются в messaging-слое. REST не создаёт и не удаляет алерты; Telegram сохраняет их в SQLite.</p>
+
+        <ol class="steps">
+          <li>
+            <h3>Ранний выход по CAPE</h3>
+            <p>Если CAPE ниже <code>CAPE_FLOOR</code> (warm 250 / cool 100 Дж/кг), проверка завершается без алерта.</p>
+          </li>
+          <li>
+            <h3>Четыре возможных условия</h3>
+            <p>CAPE ≥ <code>cape_min</code>; shear 0–6 ≥ <code>shear06_min</code>; LCL ≤ <code>lcl_max</code>; |CIN| ≤ <code>cin_max</code>.</p>
+          </li>
+          <li>
+            <h3>Правило отправки</h3>
+            <p>Алерт формируется при совпадении не менее трёх условий либо при одновременном достижении сезонных <code>cape_min</code> и <code>shear06_min</code>.</p>
+          </li>
+          <li>
+            <h3>Кулдаун</h3>
+            <p>Повторная отправка для пары пользователь/город подавляется на 2 часа.</p>
+          </li>
+        </ol>
+
+        <div class="two-column">
+          <div>
+            <h3>Прямое сезонное условие</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Режим</th><th>CAPE</th><th>Shear 0–6</th></tr></thead>
+                <tbody>
+                  <tr><td><code>warm</code></td><td>≥ 1000 Дж/кг</td><td>≥ 15 м/с</td></tr>
+                  <tr><td><code>cool</code></td><td>≥ 200 Дж/кг</td><td>≥ 20 м/с</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted">В cool-режиме это прокси-условия thundersnow / snow-squall, а не летняя суперячейка.</p>
+          </div>
+          <div>
+            <h3>Фоновый цикл</h3>
+            <ul class="plain-list">
+              <li><strong>Через 60 секунд</strong> — первый запуск после старта бота.</li>
+              <li><strong>Каждые 30 минут</strong> — проверка всех уникальных локаций.</li>
+              <li><strong>В конце цикла</strong> — <code>prune_history()</code> удаляет записи старше 30 дней.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout subtle">
+          <strong>Устойчивость housekeeping.</strong> <code>get_all_alerts()</code> перехватывает ошибку и возвращает <code>[]</code>, поэтому цикл всё равно доходит до <code>prune_history()</code>.
+        </div>
+
+        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/alert_manager.py" target="_blank" rel="noopener noreferrer">alert_manager.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/bot.py" target="_blank" rel="noopener noreferrer">bot.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/season_regime.py" target="_blank" rel="noopener noreferrer">season_regime.py</a>.</p>
+      </section>
+
+      <section class="doc-section" id="launch">
+        <div class="section-title">
+          <span class="section-number">06</span>
+          <div>
+            <h2>Запуск и разработка</h2>
+            <p>Проектный runner — <code>uv</code>. Docker собирает runtime без dev-зависимостей.</p>
+          </div>
+        </div>
+
+        <h3>uv</h3>
+        <p>Python 3.12 и установка без локальной сборки MetPy/NumPy.</p>
+        <div class="code-block">
+          <pre><code>git clone https://github.com/stormlab-tech/StormLab.git
+cd StormLab
+uv venv --python 3.12
+uv pip install --no-build -r requirements.txt -r requirements-dev.txt
+Copy-Item .env.example .env   # PowerShell
+uv run python api.py
+uv run python bot.py</code></pre>
+        </div>
+        <div class="callout subtle">
+          Для REST нужен <code>API_ACCESS_KEY</code> не короче 16 символов. Без настроенного ключа защищённые маршруты возвращают <code>401</code>; <code>/api/health</code> остаётся публичным.
+        </div>
+
+        <h3>Docker / Compose</h3>
+        <p>Compose поднимает API и Telegram-клиент, монтирует <code>data/</code> и <code>logs/</code> и проверяет <code>/api/health</code>.</p>
+        <div class="code-block">
+          <pre><code>docker-compose up -d
+docker-compose down
+
+# или через Makefile
+make docker-up
+make docker-down</code></pre>
+        </div>
+
+        <h3>Makefile</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Команда</th><th>Назначение</th></tr></thead>
+            <tbody>
+              <tr><td><code>make install</code></td><td>venv и зависимости</td></tr>
+              <tr><td><code>make run-api</code></td><td>REST API</td></tr>
+              <tr><td><code>make run-bot</code></td><td>Telegram</td></tr>
+              <tr><td><code>make check</code></td><td>lint + mypy + pytest</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Discord-клиент</h3>
+        <p>Репозиторий <code>stormlab-discord</code> подключается к REST через <code>STORMLAB_API_BASE</code> и <code>STORMLAB_API_KEY</code>. Метеорологическое ядро в нём не дублируется.</p>
+        <ul class="plain-list">
+          <li><code>/storm</code>, <code>/skewt</code>, <code>/radar</code> — основные команды.</li>
+          <li><code>/regime</code>, <code>/health</code> — метаданные и статус.</li>
+          <li><code>bootstrap</code> — необязательное создание каналов и ролей на новом сервере.</li>
+        </ul>
+        <div class="callout subtle">
+          <code>/ai</code> в Discord не реализован; push-подписка остаётся открытой фазой.
+        </div>
+
+        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/Makefile" target="_blank" rel="noopener noreferrer">Makefile</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/docker-compose.yml" target="_blank" rel="noopener noreferrer">docker-compose.yml</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/Dockerfile" target="_blank" rel="noopener noreferrer">Dockerfile</a>, <a href="https://github.com/stormlab-tech/stormlab-discord" target="_blank" rel="noopener noreferrer">stormlab-discord</a>.</p>
+      </section>
+
+      <section class="doc-section" id="limits">
+        <div class="section-title">
+          <span class="section-number">07</span>
+          <div>
+            <h2>Ограничения</h2>
+            <p>StormLab — аналитический инструмент на модельных данных.</p>
+          </div>
+        </div>
+
+        <ul class="plain-list">
+          <li><strong>Модель ≠ наблюдение.</strong> Расчётный профиль не заменяет официальный прогноз и реальные измерения.</li>
+          <li><strong>Внешние провайдеры.</strong> Open-Meteo, OWM, RainViewer, Wyoming и LLM требуют живой проверки оператором.</li>
+          <li><strong>Process-local quota.</strong> Несколько uvicorn-воркеров умножают эффективный лимит; distributed limiter отсутствует.</li>
+          <li><strong>Discord scope.</strong> <code>/ai</code> не реализован; автоматическая push-подписка пока открыта.</li>
+          <li><strong>Секреты.</strong> Реальные ключи хранятся только в <code>.env</code>; в примерах используются маски и плейсхолдеры.</li>
+          <li><strong>Runtime state.</strong> SQLite, persistence и логи не должны публиковаться вместе со статическим сайтом.</li>
+        </ul>
+
+        <div class="callout warning">
+          <svg aria-hidden="true"><use href="#i-alert"/></svg>
+          <div><strong>Не заменяет официальный прогноз.</strong> Используйте StormLab как дополнительный аналитический слой. Для предупреждений и решений сверяйтесь с официальными метеослужбами, радиолокационными наблюдениями и локальными предупреждениями.</div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="support">
+        <div class="section-title">
+          <span class="section-number">08</span>
+          <div>
+            <h2>Ссылки и поддержка</h2>
+            <p>Код, Discord-сообщество и добровольная поддержка инфраструктуры.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ресурс</th><th>Ссылка</th></tr></thead>
+            <tbody>
+              <tr><td>StormLab</td><td><a href="https://github.com/stormlab-tech/StormLab" target="_blank" rel="noopener noreferrer">github.com/stormlab-tech/StormLab</a></td></tr>
+              <tr><td>StormLab Discord</td><td><a href="https://github.com/stormlab-tech/stormlab-discord" target="_blank" rel="noopener noreferrer">github.com/stormlab-tech/stormlab-discord</a></td></tr>
+              <tr><td>Discord-сообщество</td><td><a href="https://discord.gg/WN933MTZm" target="_blank" rel="noopener noreferrer">discord.gg/WN933MTZm</a></td></tr>
+              <tr><td>Boosty</td><td><a href="https://boosty.to/lixynyt167/purchase/1865325" target="_blank" rel="noopener noreferrer">Поддержать проект</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>TON</h3>
+        <div class="wallet">
+          <code id="ton-address">UQC-plwq4_uIPlVxTSba2IAm3L805D6iWxdMCMaVXeqwz5CZ</code>
+          <button class="copy-button" type="button" data-copy-target="#ton-address">Копировать</button>
+        </div>
+        <p class="muted">Перед переводом проверяйте адрес и сеть в официальном канале проекта.</p>
+      </section>
+
+      <footer class="doc-footer">
+        <p>StormLab documentation · schema 1.0 · API 1.0.0</p>
+        <p>© <span id="year">2026</span> StormLab</p>
+      </footer>
+    </main>
+  </div>
+
+  <button class="back-to-top" type="button" aria-label="Наверх"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+</body>
+</html>
