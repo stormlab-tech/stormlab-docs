@@ -649,8 +649,10 @@ make docker-down</code></pre>
               <tr><td>Город, координаты и время создания подписки</td><td>Для хранения подписок на алерты в SQLite.</td></tr>
               <tr><td>Город, user ID и время отправки алерта</td><td>Для истории отправленных алертов.</td></tr>
               <tr><td>Выбранный город, последний отчёт, служебные ID сообщений и состояние диалога</td><td>Для временного хранения контекста Telegram-диалога.</td></tr>
+              <tr><td>Telegram user ID, дата и время в UTC, версия документа, chat ID и message ID</td><td>Для фиксации отдельного согласия и доказательства его содержания, даты и способа получения.</td></tr>
+              <tr><td>Поисковые строки города или координат и подробности ошибок</td><td>Для диагностики технических журналов. Сама строка может содержать персональные данные, если пользователь ввёл их самостоятельно.</td></tr>
               <tr><td>HTTP-запросы и технические журналы</td><td>Для диагностики, безопасности и борьбы со злоупотреблениями. Access-логи могут содержать IP-адрес, URL, параметры запроса и статус ответа.</td></tr>
-              <tr><td>Slash-аргументы Discord и ID владельца интерактивных кнопок</td><td>Для выполнения команды и ограничения управления чужим интерактивным сообщением.</td></tr>
+              <tr><td>Discord user ID, slash-аргументы, ID сервера, канала и сообщения</td><td>Для выполнения команды и проверки владельца интерактивной кнопки.</td></tr>
             </tbody>
           </table>
         </div>
@@ -683,10 +685,11 @@ make docker-down</code></pre>
 
         <h3>4. Хранение и удаление</h3>
         <ul>
-          <li>Подписки в SQLite хранятся до их отмены пользователем.</li>
+          <li>Подписки в SQLite хранятся до отмены пользователем, удаления Оператором или автоматического удаления после блокировки бота; по умолчанию допускается не более пяти уникальных локаций.</li>
+          <li>Записи согласия в <code>consents.db</code> хранятся до отзыва, замены новой версией документа или удаления Оператором; автоматического срока удаления нет.</li>
           <li>История алертов автоматически удаляется по истечении 30 дней.</li>
           <li>Контекст <code>user_data</code> Telegram очищается после 24 часов неактивности при следующем обращении; это не означает удаление всей сохранённой сессии.</li>
-          <li>Persistence-файл Telegram и журналы не имеют полного автоматического срока удаления. Журналы ротируются с ограничением размера и числа резервных копий.</li>
+          <li>Persistence-файл Telegram не имеет полного автоматического срока удаления. Журналы Telegram-бота ротируются с ограничением 5 МБ и трёх резервных копий; для REST API отдельная файловая ротация не настроена, поэтому сохранение консольных журналов и их срок хранения зависят от платформы развёртывания.</li>
           <li>Кэши погоды, геокодинга, радара и зондирований находятся в памяти процесса и имеют ограниченные TTL.</li>
           <li>Discord-клиент не имеет собственной БД или файлового хранилища; срок хранения сообщений и вложений определяет Discord.</li>
         </ul>
@@ -703,7 +706,7 @@ make docker-down</code></pre>
         <h3>8. Изменения условий</h3>
         <p>Условия могут обновляться вместе с функциональностью проекта. Актуальная редакция всегда размещается по адресу <a href="#terms">#terms</a>. Изменения не расширяют состав данных и цели обработки без оформления требуемого законом отдельного согласия.</p>
 
-        <p class="source-line">Описание обработки данных сверено с кодом: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/alert_manager.py" target="_blank" rel="noopener noreferrer">alert_manager.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/bot.py" target="_blank" rel="noopener noreferrer">bot.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/ai/ai_analysis.py" target="_blank" rel="noopener noreferrer">ai_analysis.py</a>, <a href="https://github.com/stormlab-tech/stormlab-discord/blob/main/bot.py" target="_blank" rel="noopener noreferrer">Discord bot.py</a>.</p>
+        <p class="source-line">Описание обработки данных сверено с кодом: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/alert_manager.py" target="_blank" rel="noopener noreferrer">alert_manager.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/bot.py" target="_blank" rel="noopener noreferrer">bot.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/consent_manager.py" target="_blank" rel="noopener noreferrer">consent_manager.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/ai/ai_analysis.py" target="_blank" rel="noopener noreferrer">ai_analysis.py</a>, <a href="https://github.com/stormlab-tech/stormlab-discord/blob/main/bot.py" target="_blank" rel="noopener noreferrer">Discord bot.py</a>.</p>
       </section>
 
       <section class="doc-section" id="support">
