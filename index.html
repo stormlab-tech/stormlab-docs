@@ -98,7 +98,7 @@
           <div><dt>Сайт</dt><dd>Static · без внешних CDN</dd></div>
         </dl>
         <div class="callout">
-          <strong>Источник истины.</strong> Факты на этой странице сверены с кодом StormLab и <code>docs/plans/FACADE_FACTS.md</code>. Спорные или неподтверждённые утверждения не публикуются.
+          <strong>Источник истины.</strong> Факты на этой странице сверены с кодом StormLab, <code>README.md</code> и <code>docs/API.md</code>. Спорные или неподтверждённые утверждения не публикуются.
         </div>
       </header>
 
@@ -118,7 +118,8 @@
               <tr><td><code>stormlab/core</code></td><td>Термодинамика, динамика, effective layer, STP/SCP, сезонный режим и threat score.</td></tr>
               <tr><td><code>stormlab/clients</code></td><td>Open-Meteo, OpenWeatherMap, геокодинг, Wyoming/IGRA2 и RainViewer.</td></tr>
               <tr><td><code>stormlab/render</code></td><td>Вертикальные профили, Skew-T Log-P, PNG-радар и meteogram.</td></tr>
-              <tr><td><code>stormlab/ai</code></td><td>Оркестрация провайдеров, детерминированный local fallback и системный промпт.</td></tr>
+              <tr><td><code>stormlab/ai</code></td><td>Оркестрация провайдеров, детерминированный local fallback, системный промпт и quality regression.</td></tr>
+              <tr><td><code>stormlab/subscriptions</code></td><td>Канонические подписки, SQLite transport (<code>subscription_commands</code>, <code>alert_outbox</code>) и delivery adapters.</td></tr>
             </tbody>
           </table>
         </div>
@@ -126,12 +127,12 @@
         <h3>Клиенты</h3>
         <ul class="plain-list">
           <li><strong>StormLab Telegram</strong> — встроенный клиент, HTML-рендеринг и подписки.</li>
-          <li><strong>StormLab Discord</strong> — отдельный репозиторий и тонкий REST-клиент.</li>
+          <li><strong>StormLab Discord</strong> — отдельный репозиторий, тонкий REST-клиент и подписки через shared-host SQLite.</li>
           <li><strong>StormLab REST API</strong> — read-only фасад с каноническим <code>dto</code> v1.</li>
         </ul>
 
         <div class="callout subtle">
-          <strong>Границы пакетов.</strong> <code>stormlab</code>, <code>stormlab/core</code>, <code>stormlab/clients</code>, <code>stormlab/render</code> и <code>stormlab/ai</code> — регулярные пакеты с <code>__init__.py</code>. <code>launcher/</code> — независимый операторский пакет и не импортирует <code>stormlab</code>.
+          <strong>Границы пакетов.</strong> <code>stormlab</code>, <code>stormlab/core</code>, <code>stormlab/clients</code>, <code>stormlab/render</code>, <code>stormlab/ai</code> и <code>stormlab/subscriptions</code> — регулярные пакеты с <code>__init__.py</code>. <code>launcher/</code> — независимый операторский пакет и не импортирует <code>stormlab</code>.
         </div>
 
         <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/storm_indices.py" target="_blank" rel="noopener noreferrer">storm_indices.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/api.py" target="_blank" rel="noopener noreferrer">api.py</a>, <a href="https://github.com/stormlab-tech/stormlab-discord" target="_blank" rel="noopener noreferrer">stormlab-discord</a>.</p>
@@ -467,7 +468,7 @@
           </div>
         </div>
 
-        <p>Подписки остаются в messaging-слое. REST не создаёт и не удаляет алерты; Telegram сохраняет их в SQLite.</p>
+        <p>Подписки остаются в messaging-слое. REST не создаёт и не удаляет алерты; Telegram и Discord используют общую SQLite-модель в <code>data/alerts.db</code>.</p>
 
         <ol class="steps">
           <li>
@@ -484,9 +485,13 @@
           </li>
           <li>
             <h3>Кулдаун</h3>
-            <p>Повторная отправка для пары пользователь/город подавляется на 2 часа.</p>
+            <p>Повторная отправка для пары канал/получатель/город подавляется на 2 часа. Для Discord кулдаун фиксируется только после подтверждения <code>sent</code> от delivery worker.</p>
           </li>
         </ol>
+
+        <div class="callout subtle">
+          <strong>Доставка Discord.</strong> Slash-команды <code>/alert</code> и <code>/unalert</code> пишут команду в <code>subscription_commands</code>. StormLab обрабатывает её и складывает опасный отчёт в <code>alert_outbox</code>; worker отправляет DM и переводит строку в <code>sent</code>, после чего SQLite trigger пишет <code>alert_history</code>. Доставка at-least-once: сбой между DM и подтверждением может дать дубль.
+        </div>
 
         <div class="two-column">
           <div>
@@ -540,11 +545,11 @@ uv run python api.py
 uv run python bot.py</code></pre>
         </div>
         <div class="callout subtle">
-          Для REST нужен <code>API_ACCESS_KEY</code> не короче 16 символов. Без настроенного ключа защищённые маршруты возвращают <code>401</code>; <code>/api/health</code> остаётся публичным.
+          Для REST нужен <code>API_ACCESS_KEY</code> не короче 16 символов. Без настроенного ключа защищённые маршруты возвращают <code>401</code>; <code>/api/health</code> остаётся публичным. AI-цепочка идёт Gemini → Groq → GitHub Models → OpenRouter → Local; <code>GEMINI_FALLBACK_MODELS</code> задаёт резервные модели, <code>AI_PROVIDER_COOLDOWN_SECONDS</code> — паузу после 403/429/5xx.
         </div>
 
         <h3>CI/CD</h3>
-        <p>Проект покрыт <strong>333+ тестами</strong>. GitHub Actions запускает проверки на каждый push в <code>main</code> и на каждый pull request в <code>main</code>:</p>
+        <p>Проект покрыт <strong>434 тестами StormLab и 67 тестами Discord</strong> (Windows, декабрь 2026; точное число зависит от платформы). GitHub Actions запускает проверки на каждый push в <code>main</code> и на каждый pull request в <code>main</code>:</p>
         <ul class="plain-list">
           <li><code>ruff</code> — поиск неиспользуемых импортов и локальных переменных, затем полный профиль линтинга.</li>
           <li><code>mypy</code> — постепенный профиль для <code>stormlab</code>, отдельная проверка launcher и полного проекта.</li>
@@ -591,12 +596,13 @@ make docker-down</code></pre>
         <h3>Discord-клиент</h3>
         <p>Репозиторий <code>stormlab-discord</code> подключается к REST через <code>STORMLAB_API_BASE</code> и <code>STORMLAB_API_KEY</code>. Метеорологическое ядро в нём не дублируется.</p>
         <ul class="plain-list">
-          <li><code>/storm</code>, <code>/skewt</code>, <code>/radar</code> — основные команды.</li>
+          <li><code>/storm</code>, <code>/skewt</code>, <code>/radar</code> — основные команды; после <code>/skewt</code> доступна meteogram-кнопка.</li>
           <li><code>/regime</code>, <code>/health</code> — метаданные и статус.</li>
+          <li><code>/alert</code>, <code>/unalert</code>, <code>/alerts</code> — подписки; опасные отчёты приходят в DM через shared-host SQLite outbox.</li>
           <li><code>bootstrap</code> — необязательное создание каналов и ролей на новом сервере.</li>
         </ul>
         <div class="callout subtle">
-          <code>/ai</code> в Discord не реализован; push-подписка остаётся открытой фазой.
+          <code>/ai</code> в Discord не реализован. Push-подписки реализованы и подтверждены live; отдельного механизма согласия внутри Discord нет.
         </div>
 
         <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/Makefile" target="_blank" rel="noopener noreferrer">Makefile</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/docker-compose.yml" target="_blank" rel="noopener noreferrer">docker-compose.yml</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/Dockerfile" target="_blank" rel="noopener noreferrer">Dockerfile</a>, <a href="https://github.com/stormlab-tech/stormlab-discord" target="_blank" rel="noopener noreferrer">stormlab-discord</a>.</p>
@@ -615,7 +621,8 @@ make docker-down</code></pre>
           <li><strong>Модель ≠ наблюдение.</strong> Расчётный профиль не заменяет официальный прогноз и реальные измерения.</li>
           <li><strong>Внешние провайдеры.</strong> Open-Meteo, OWM, RainViewer, Wyoming и LLM требуют живой проверки оператором.</li>
           <li><strong>Process-local quota.</strong> Несколько uvicorn-воркеров умножают эффективный лимит; distributed limiter отсутствует.</li>
-          <li><strong>Discord scope.</strong> <code>/ai</code> не реализован; автоматическая push-подписка пока открыта.</li>
+          <li><strong>Discord scope.</strong> <code>/ai</code> не реализован; подписки работают через общую SQLite, но отдельного consent-механизма в Discord нет.</li>
+          <li><strong>Очередь доставки.</strong> Отправленные строки <code>alert_outbox</code> автоматически не удаляются; история алертов чистится через 30 дней.</li>
           <li><strong>Секреты.</strong> Реальные ключи хранятся только в <code>.env</code>; в примерах используются маски и плейсхолдеры.</li>
           <li><strong>Runtime state.</strong> SQLite, persistence и логи не должны публиковаться вместе со статическим сайтом.</li>
         </ul>
@@ -631,7 +638,7 @@ make docker-down</code></pre>
           <span class="section-number">09</span>
           <div>
             <h2>Пользовательское соглашение</h2>
-            <p>Условия использования StormLab и прозрачное описание обработки данных. Редакция от 30 ноября 2026 года.</p>
+            <p>Условия использования StormLab и прозрачное описание обработки данных. Редакция от 1 декабря 2026 года.</p>
           </div>
         </div>
 
@@ -644,15 +651,15 @@ make docker-down</code></pre>
           <table>
             <thead><tr><th>Данные</th><th>Когда и зачем</th></tr></thead>
             <tbody>
-              <tr><td>Название города, широта и долгота</td><td>Для геокодинга, расчёта прогноза, радиара, зондирований и сезонного режима. Координаты задаются пользователем или определяются по названию города.</td></tr>
-              <tr><td>Telegram user ID и username</td><td>Для работы бота, ограничения частоты запросов, привязки подписок и отправки алертов.</td></tr>
-              <tr><td>Город, координаты и время создания подписки</td><td>Для хранения подписок на алерты в SQLite.</td></tr>
-              <tr><td>Город, user ID и время отправки алерта</td><td>Для истории отправленных алертов.</td></tr>
+              <tr><td>Название города, широта и долгота</td><td>Для геокодинга, расчёта прогноза, радара, зондирований и сезонного режима. Координаты задаются пользователем или определяются по названию города.</td></tr>
+              <tr><td>Telegram user ID и username, Discord user ID</td><td>Для работы клиентов, ограничения частоты запросов, привязки подписок и отправки алертов.</td></tr>
+              <tr><td>Канал, идентификатор получателя, город, координаты и время создания подписки</td><td>Для хранения подписок на алерты в общей SQLite StormLab.</td></tr>
+              <tr><td>Канал, идентификатор получателя, город и время отправки алерта</td><td>Для истории отправленных алертов и кулдауна.</td></tr>
               <tr><td>Выбранный город, последний отчёт, служебные ID сообщений и состояние диалога</td><td>Для временного хранения контекста Telegram-диалога.</td></tr>
               <tr><td>Telegram user ID, дата и время в UTC, версия документа, chat ID и message ID</td><td>Для фиксации отдельного согласия и доказательства его содержания, даты и способа получения.</td></tr>
               <tr><td>Поисковые строки города или координат и подробности ошибок</td><td>Для диагностики технических журналов. Сама строка может содержать персональные данные, если пользователь ввёл их самостоятельно.</td></tr>
               <tr><td>HTTP-запросы и технические журналы</td><td>Для диагностики, безопасности и борьбы со злоупотреблениями. Access-логи могут содержать IP-адрес, URL, параметры запроса и статус ответа.</td></tr>
-              <tr><td>Discord user ID, slash-аргументы, ID сервера, канала и сообщения</td><td>Для выполнения команды и проверки владельца интерактивной кнопки.</td></tr>
+              <tr><td>Discord user ID, аргументы slash-команды, ID сервера, канала и сообщения</td><td>Для выполнения команды, подписок в SQLite и проверки владельца интерактивной кнопки.</td></tr>
             </tbody>
           </table>
         </div>
@@ -676,7 +683,7 @@ make docker-down</code></pre>
               <tr><td>Open-Meteo Forecast и OpenWeatherMap</td><td>Координаты и параметры погодного запроса; OpenWeatherMap также получает технический API-ключ.</td></tr>
               <tr><td>Wyoming / NOAA IGRA2</td><td>Идентификатор станции и запрошенное время; ближайшая станция выбирается локально.</td></tr>
               <tr><td>RainViewer</td><td>Запрос публичных метаданных радара; пользовательские идентификаторы не передаются.</td></tr>
-              <tr><td>Groq, GitHub Models, Gemini или OpenRouter</td><td>Название города, рассчитанные метеорологические индексы, качество данных и текстовый контекст Skew-T. Telegram ID, username и API-ключ StormLab в AI-промпт не включаются.</td></tr>
+              <tr><td>Gemini, Groq, GitHub Models или OpenRouter</td><td>Название города, рассчитанные метеорологические индексы, качество данных и текстовый контекст Skew-T. Telegram/Discord ID, username и API-ключ StormLab в AI-промпт не включаются.</td></tr>
               <tr><td>Telegram и Discord</td><td>Содержимое ответов, изображения и служебные идентификаторы, необходимые платформам для доставки сообщений.</td></tr>
             </tbody>
           </table>
@@ -685,17 +692,17 @@ make docker-down</code></pre>
 
         <h3>4. Хранение и удаление</h3>
         <ul>
-          <li>Подписки в SQLite хранятся до отмены пользователем, удаления Оператором или автоматического удаления после блокировки бота; по умолчанию допускается не более пяти уникальных локаций.</li>
+          <li>Подписки Telegram и Discord в общей SQLite хранятся до отмены пользователем, удаления Оператором или автоматического удаления после постоянной ошибки доставки (<code>Forbidden</code>); по умолчанию допускается не более пяти уникальных локаций на получателя.</li>
           <li>Записи согласия в <code>consents.db</code> хранятся до отзыва, замены новой версией документа или удаления Оператором; автоматического срока удаления нет.</li>
           <li>История алертов автоматически удаляется по истечении 30 дней.</li>
           <li>Контекст <code>user_data</code> Telegram очищается после 24 часов неактивности при следующем обращении; это не означает удаление всей сохранённой сессии.</li>
           <li>Persistence-файл Telegram не имеет полного автоматического срока удаления. Журналы Telegram-бота ротируются с ограничением 5 МБ и трёх резервных копий; для REST API отдельная файловая ротация не настроена, поэтому сохранение консольных журналов и их срок хранения зависят от платформы развёртывания.</li>
           <li>Кэши погоды, геокодинга, радара и зондирований находятся в памяти процесса и имеют ограниченные TTL.</li>
-          <li>Discord-клиент не имеет собственной БД или файлового хранилища; срок хранения сообщений и вложений определяет Discord.</li>
+          <li>Discord-клиент не хранит сообщения, но использует общую SQLite StormLab для подписок, исходящей очереди <code>alert_outbox</code> и истории доставок. Строки подписок удаляются при <code>/unalert</code> или постоянном <code>Forbidden</code>; отправленные строки outbox автоматически не чистятся. Срок хранения сообщений и вложений определяет Discord.</li>
         </ul>
 
         <h3>5. Ваши действия и обращения</h3>
-        <p>Вы можете отменить подписку командой <code>/unalert</code>. За информацией об обработке своих данных, их уточнением, блокированием, уничтожением, отзывом согласия и реализацией иных прав обратитесь к оператору: <a href="mailto:lixynhay@gmail.com">lixynhay@gmail.com</a>. Порядок обработки обращений описан в <a href="privacy.html">политике обработки персональных данных</a>. Не отправляйте в публичный Discord сведения, которые не хотите раскрывать другим участникам.</p>
+        <p>Вы можете отменить подписку командой <code>/unalert</code> в Telegram или Discord. За информацией об обработке своих данных, их уточнением, блокированием, уничтожением, отзывом согласия и реализацией иных прав обратитесь к оператору: <a href="mailto:lixynhay@gmail.com">lixynhay@gmail.com</a>. Порядок обработки обращений описан в <a href="privacy.html">политике обработки персональных данных</a>. Не отправляйте в публичный Discord сведения, которые не хотите раскрывать другим участникам.</p>
 
         <h3>6. Ограничения ответственности</h3>
         <p>Прогнозы и AI-анализ носят информационный характер, могут содержать неточности и не заменяют официальные предупреждения. Не используйте StormLab как единственное основание для решений, затрагивающих жизнь, здоровье или имущество. Вы отвечаете за законность своих запросов и не вводите персональные данные третьих лиц без законного основания.</p>
