@@ -35,7 +35,6 @@
       <nav class="topnav" id="topnav" aria-label="Верхняя навигация">
         <a href="#architecture">Обзор</a>
         <a href="#api">API</a>
-        <a href="#launch">Запуск</a>
         <a href="#terms">Соглашение</a>
         <a href="https://discord.gg/WN933MTZm" target="_blank" rel="noopener noreferrer">Discord</a>
       </nav>
@@ -70,7 +69,6 @@
           </div>
           <div class="nav-group">
             <p>Эксплуатация</p>
-            <a href="#launch">Запуск</a>
             <a href="#limits">Ограничения</a>
             <a href="#terms">Пользовательское соглашение</a>
             <a href="privacy.html">Политика обработки ПД</a>
@@ -97,7 +95,7 @@
           <div><dt>Сайт</dt><dd>Static · без внешних CDN</dd></div>
         </dl>
         <div class="callout">
-          <strong>Источник истины.</strong> Факты на этой странице сверены с кодом StormLab, <code>README.md</code> и <code>docs/API.md</code>. Спорные или неподтверждённые утверждения не публикуются.
+          <strong>Актуальность.</strong> Факты на этой странице соответствуют публичному контракту StormLab на дату редакции. Спорные или неподтверждённые утверждения не публикуются.
         </div>
       </header>
 
@@ -110,29 +108,14 @@
           </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Пакет</th><th>Ответственность</th></tr></thead>
-            <tbody>
-              <tr><td><code>stormlab/core</code></td><td>Термодинамика, динамика, effective layer, STP/SCP, сезонный режим и threat score.</td></tr>
-              <tr><td><code>stormlab/clients</code></td><td>Open-Meteo, OpenWeatherMap, геокодинг, Wyoming/IGRA2 и RainViewer.</td></tr>
-              <tr><td><code>stormlab/render</code></td><td>Вертикальные профили, Skew-T Log-P, PNG-радар и meteogram.</td></tr>
-              <tr><td><code>stormlab/ai</code></td><td>Оркестрация провайдеров, детерминированный local fallback, системный промпт и quality regression.</td></tr>
-              <tr><td><code>stormlab/subscriptions</code></td><td>Канонические подписки, SQLite transport (<code>subscription_commands</code>, <code>alert_outbox</code>) и delivery adapters.</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <p>StormLab состоит из вычислительного ядра, слоя внешних источников, рендеринга графиков, AI-оркестрации и слоя подписок. Клиенты не дублируют метеорологическую политику: они получают единый результат и общий DTO.</p>
 
-        <h3>Клиенты</h3>
+        <h3>Клиенты и команды</h3>
         <ul class="plain-list">
           <li><strong>StormLab Telegram</strong> — встроенный клиент, HTML-рендеринг и подписки.</li>
-          <li><strong>StormLab Discord</strong> — отдельный репозиторий, тонкий REST-клиент и подписки через shared-host SQLite.</li>
+          <li><strong>StormLab Discord</strong> — <code>/storm</code>, <code>/skewt</code>, <code>/radar</code>, <code>/regime</code>, <code>/health</code>, <code>/alert</code>, <code>/unalert</code>, <code>/alerts</code>; после <code>/skewt</code> доступна meteogram-кнопка.</li>
           <li><strong>StormLab REST API</strong> — read-only фасад с каноническим <code>dto</code> v1.</li>
         </ul>
-
-        <div class="callout subtle">
-          <strong>Границы пакетов.</strong> <code>stormlab</code>, <code>stormlab/core</code>, <code>stormlab/clients</code>, <code>stormlab/render</code>, <code>stormlab/ai</code> и <code>stormlab/subscriptions</code> — регулярные пакеты с <code>__init__.py</code>. <code>launcher/</code> — независимый операторский пакет и не импортирует <code>stormlab</code>.
-        </div>
 
       </section>
 
@@ -518,91 +501,9 @@
 
       </section>
 
-      <section class="doc-section" id="launch">
-        <div class="section-title">
-          <span class="section-number">06</span>
-          <div>
-            <h2>Запуск и разработка</h2>
-            <p>Проектный runner — <code>uv</code>. Docker собирает runtime без dev-зависимостей.</p>
-          </div>
-        </div>
-
-        <h3>uv</h3>
-        <p>Python 3.12 и установка без локальной сборки MetPy/NumPy.</p>
-        <div class="code-block">
-          <pre><code>cd StormLab
-uv venv --python 3.12
-uv pip install --no-build -r requirements.txt -r requirements-dev.txt
-Copy-Item .env.example .env   # PowerShell
-uv run python api.py
-uv run python bot.py</code></pre>
-        </div>
-        <div class="callout subtle">
-          Для REST нужен <code>API_ACCESS_KEY</code> не короче 16 символов. Без настроенного ключа защищённые маршруты возвращают <code>401</code>; <code>/api/health</code> остаётся публичным. AI-цепочка идёт Gemini → Groq → GitHub Models → OpenRouter → Local; <code>GEMINI_FALLBACK_MODELS</code> задаёт резервные модели, <code>AI_PROVIDER_COOLDOWN_SECONDS</code> — паузу после 403/429/5xx.
-        </div>
-
-        <h3>CI/CD</h3>
-        <p>Проект покрыт <strong>434 тестами StormLab и 67 тестами Discord</strong> (Windows, декабрь 2026; точное число зависит от платформы). GitHub Actions запускает проверки на каждый push в <code>main</code> и на каждый pull request в <code>main</code>:</p>
-        <ul class="plain-list">
-          <li><code>ruff</code> — поиск неиспользуемых импортов и локальных переменных, затем полный профиль линтинга.</li>
-          <li><code>mypy</code> — постепенный профиль для <code>stormlab</code>, отдельная проверка launcher и полного проекта.</li>
-          <li><code>pytest</code> — матрица Linux/Windows и Python 3.12/3.13 с покрытием кода и обязательным порогом 64%; отдельно запускаются headless-тесты launcher.</li>
-          <li><code>docker build</code> — сборка production-образа из <code>Dockerfile</code>.</li>
-          <li>Дополнительно: Bandit для высоких и средних рисков, smoke-импорт <code>bot</code>/<code>api</code> и проверка синхронизации agent adapters.</li>
-        </ul>
-        <p>Также настроен ручной запуск workflow через <code>workflow_dispatch</code>. Точное количество выполняемых тестов зависит от платформы и окружения.</p>
-
-        <h3>Docker / Compose</h3>
-        <p>Перед запуском создайте <code>.env</code> из <code>.env.example</code> и укажите токен Telegram-бота и <code>API_ACCESS_KEY</code> не короче 16 символов.</p>
-        <div class="code-block">
-          <pre><code>docker-compose up -d
-docker-compose down
-
-# или через Makefile
-make docker-up
-make docker-down</code></pre>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Сервис</th><th>Назначение</th></tr></thead>
-            <tbody>
-              <tr><td><code>api</code></td><td>FastAPI REST API на порту 8000. Healthcheck проверяет <code>/api/health</code>.</td></tr>
-              <tr><td><code>telegram_bot</code></td><td>Telegram-клиент, запускаемый как <code>python bot.py</code>; стартует после healthy-состояния API.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>Оба сервиса монтируют <code>data/</code> для SQLite и <code>logs/</code> для журналов и перезапускаются при сбое согласно <code>restart: unless-stopped</code>.</p>
-
-        <h3>Makefile</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Команда</th><th>Назначение</th></tr></thead>
-            <tbody>
-              <tr><td><code>make install</code></td><td>venv и зависимости</td></tr>
-              <tr><td><code>make run-api</code></td><td>REST API</td></tr>
-              <tr><td><code>make run-bot</code></td><td>Telegram</td></tr>
-              <tr><td><code>make check</code></td><td>lint + mypy + pytest</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Discord-клиент</h3>
-        <p>Репозиторий <code>stormlab-discord</code> подключается к REST через <code>STORMLAB_API_BASE</code> и <code>STORMLAB_API_KEY</code>. Метеорологическое ядро в нём не дублируется.</p>
-        <ul class="plain-list">
-          <li><code>/storm</code>, <code>/skewt</code>, <code>/radar</code> — основные команды; после <code>/skewt</code> доступна meteogram-кнопка.</li>
-          <li><code>/regime</code>, <code>/health</code> — метаданные и статус.</li>
-          <li><code>/alert</code>, <code>/unalert</code>, <code>/alerts</code> — подписки; опасные отчёты приходят в DM через shared-host SQLite outbox.</li>
-          <li><code>bootstrap</code> — необязательное создание каналов и ролей на новом сервере.</li>
-        </ul>
-        <div class="callout subtle">
-          <code>/ai</code> в Discord не реализован. Push-подписки реализованы и подтверждены live; отдельного механизма согласия внутри Discord нет.
-        </div>
-
-      </section>
-
       <section class="doc-section" id="limits">
         <div class="section-title">
-          <span class="section-number">07</span>
+          <span class="section-number">06</span>
           <div>
             <h2>Ограничения</h2>
             <p>StormLab — аналитический инструмент на модельных данных.</p>
@@ -627,7 +528,7 @@ make docker-down</code></pre>
 
       <section class="doc-section" id="terms">
         <div class="section-title">
-          <span class="section-number">09</span>
+          <span class="section-number">07</span>
           <div>
             <h2>Пользовательское соглашение</h2>
             <p>Условия использования StormLab и прозрачное описание обработки данных. Редакция от 1 декабря 2026 года.</p>
@@ -709,7 +610,7 @@ make docker-down</code></pre>
 
       <section class="doc-section" id="support">
         <div class="section-title">
-          <span class="section-number">10</span>
+          <span class="section-number">08</span>
           <div>
             <h2>Ссылки и поддержка</h2>
             <p>Discord-сообщество и добровольная поддержка инфраструктуры.</p>

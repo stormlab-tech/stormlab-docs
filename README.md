@@ -2,16 +2,9 @@
 
 Статический русскоязычный сайт документации StormLab: `index.html`, `consent.html`, `privacy.html`, `styles.css`, `script.js` и `assets/`. Публикуется через GitHub Pages: https://stormlab-tech.github.io/stormlab-docs/
 
-## Синхронизация с кодом
+## Актуальность
 
-Содержание сверено с `stormlab-tech/StormLab` и `stormlab-tech/stormlab-discord` на 1 декабря 2026 года:
-
-- REST-поверхность: 17 GET `/api/*` + `POST /api/ai-analysis`;
-- Discord: `/storm`, `/skewt`, `/radar`, `/regime`, `/health`, `/alert`, `/unalert`, `/alerts`; `/ai` не реализован;
-- подписки Telegram и Discord используют общую SQLite StormLab (`subscription_commands`, `alert_outbox`);
-- AI-цепочка: Gemini → Groq → GitHub Models → OpenRouter → Local.
-
-При изменении API, команд, ENV или модели данных обновляйте `index.html`, а при изменении состава обрабатываемых данных — `privacy.html`. `consent.html` версионирован (`v1.0`); его содержательные изменения требуют согласования версии с `stormlab/consent_manager.py`.
+Содержание поддерживается командой StormLab и соответствует публичному контракту на 1 декабря 2026 года. При изменении публичного REST-контракта, команд Discord или состава обрабатываемых данных обновляйте `index.html`, а состав данных — `privacy.html`. `consent.html` версионирован (`v1.0`); содержательные изменения согласуются с версией согласия в продукте.
 
 ## Локальный просмотр
 
