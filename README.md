@@ -1,9 +1,5 @@
 # StormLab Documentation
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-
-Apache 2.0 — при использовании за основы сохраняйте NOTICE.
-
 Статический русскоязычный сайт документации StormLab: `index.html`, `consent.html`, `privacy.html`, `styles.css`, `script.js` и `assets/`. Публикуется через GitHub Pages: https://stormlab-tech.github.io/stormlab-docs/
 
 ## Синхронизация с кодом

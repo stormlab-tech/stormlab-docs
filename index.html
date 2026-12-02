@@ -37,7 +37,6 @@
         <a href="#api">API</a>
         <a href="#launch">Запуск</a>
         <a href="#terms">Соглашение</a>
-        <a href="https://github.com/stormlab-tech/StormLab" target="_blank" rel="noopener noreferrer">Код</a>
         <a href="https://discord.gg/WN933MTZm" target="_blank" rel="noopener noreferrer">Discord</a>
       </nav>
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="topnav" aria-label="Открыть меню">
@@ -135,7 +134,6 @@
           <strong>Границы пакетов.</strong> <code>stormlab</code>, <code>stormlab/core</code>, <code>stormlab/clients</code>, <code>stormlab/render</code>, <code>stormlab/ai</code> и <code>stormlab/subscriptions</code> — регулярные пакеты с <code>__init__.py</code>. <code>launcher/</code> — независимый операторский пакет и не импортирует <code>stormlab</code>.
         </div>
 
-        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/storm_indices.py" target="_blank" rel="noopener noreferrer">storm_indices.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/api.py" target="_blank" rel="noopener noreferrer">api.py</a>, <a href="https://github.com/stormlab-tech/stormlab-discord" target="_blank" rel="noopener noreferrer">stormlab-discord</a>.</p>
       </section>
 
       <section class="doc-section" id="indices">
@@ -287,7 +285,6 @@
           <strong>Три разных CAPE-механизма не объединяются.</strong> <code>CAPE_FLOOR</code>, сезонный <code>cape_min</code> и первый балл <code>calculate_threat_level</code> решают разные задачи. Это предотвращает потерю cool-season конвекции с CAPE 200–250 Дж/кг.
         </div>
 
-        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/storm_indices.py" target="_blank" rel="noopener noreferrer">storm_indices.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/effective_layer.py" target="_blank" rel="noopener noreferrer">effective_layer.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/season_regime.py" target="_blank" rel="noopener noreferrer">season_regime.py</a>.</p>
       </section>
 
       <section class="doc-section" id="api">
@@ -389,7 +386,6 @@
           <figcaption>Радарный кадр RainViewer для Oklahoma City: отметка города в центре, осадки по выбранной цветовой шкале. На приведённом живом кадре эхо над городом может отсутствовать — это метеорологические данные, а не ошибка рендера.</figcaption>
         </figure>
 
-        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/api.py" target="_blank" rel="noopener noreferrer">api.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/config.py" target="_blank" rel="noopener noreferrer">config.py</a>.</p>
       </section>
 
       <section class="doc-section" id="dto">
@@ -456,7 +452,6 @@
           </div>
         </div>
 
-        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/api.py" target="_blank" rel="noopener noreferrer">DTO models</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/text_format.py" target="_blank" rel="noopener noreferrer">text_format.py</a>, <a href="https://github.com/stormlab-tech/stormlab-discord/blob/main/tests/test_contract_v1.py" target="_blank" rel="noopener noreferrer">Discord contract tests</a>.</p>
       </section>
 
       <section class="doc-section" id="alerts">
@@ -521,7 +516,6 @@
           <strong>Устойчивость housekeeping.</strong> <code>get_all_alerts()</code> перехватывает ошибку и возвращает <code>[]</code>, поэтому цикл всё равно доходит до <code>prune_history()</code>.
         </div>
 
-        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/alert_manager.py" target="_blank" rel="noopener noreferrer">alert_manager.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/bot.py" target="_blank" rel="noopener noreferrer">bot.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/core/season_regime.py" target="_blank" rel="noopener noreferrer">season_regime.py</a>.</p>
       </section>
 
       <section class="doc-section" id="launch">
@@ -536,8 +530,7 @@
         <h3>uv</h3>
         <p>Python 3.12 и установка без локальной сборки MetPy/NumPy.</p>
         <div class="code-block">
-          <pre><code>git clone https://github.com/stormlab-tech/StormLab.git
-cd StormLab
+          <pre><code>cd StormLab
 uv venv --python 3.12
 uv pip install --no-build -r requirements.txt -r requirements-dev.txt
 Copy-Item .env.example .env   # PowerShell
@@ -605,7 +598,6 @@ make docker-down</code></pre>
           <code>/ai</code> в Discord не реализован. Push-подписки реализованы и подтверждены live; отдельного механизма согласия внутри Discord нет.
         </div>
 
-        <p class="source-line">Источники: <a href="https://github.com/stormlab-tech/StormLab/blob/main/Makefile" target="_blank" rel="noopener noreferrer">Makefile</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/docker-compose.yml" target="_blank" rel="noopener noreferrer">docker-compose.yml</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/Dockerfile" target="_blank" rel="noopener noreferrer">Dockerfile</a>, <a href="https://github.com/stormlab-tech/stormlab-discord" target="_blank" rel="noopener noreferrer">stormlab-discord</a>.</p>
       </section>
 
       <section class="doc-section" id="limits">
@@ -713,7 +705,6 @@ make docker-down</code></pre>
         <h3>8. Изменения условий</h3>
         <p>Условия могут обновляться вместе с функциональностью проекта. Актуальная редакция всегда размещается по адресу <a href="#terms">#terms</a>. Изменения не расширяют состав данных и цели обработки без оформления требуемого законом отдельного согласия.</p>
 
-        <p class="source-line">Описание обработки данных сверено с кодом: <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/alert_manager.py" target="_blank" rel="noopener noreferrer">alert_manager.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/bot.py" target="_blank" rel="noopener noreferrer">bot.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/consent_manager.py" target="_blank" rel="noopener noreferrer">consent_manager.py</a>, <a href="https://github.com/stormlab-tech/StormLab/blob/main/stormlab/ai/ai_analysis.py" target="_blank" rel="noopener noreferrer">ai_analysis.py</a>, <a href="https://github.com/stormlab-tech/stormlab-discord/blob/main/bot.py" target="_blank" rel="noopener noreferrer">Discord bot.py</a>.</p>
       </section>
 
       <section class="doc-section" id="support">
@@ -721,7 +712,7 @@ make docker-down</code></pre>
           <span class="section-number">10</span>
           <div>
             <h2>Ссылки и поддержка</h2>
-            <p>Код, Discord-сообщество и добровольная поддержка инфраструктуры.</p>
+            <p>Discord-сообщество и добровольная поддержка инфраструктуры.</p>
           </div>
         </div>
 
@@ -729,8 +720,6 @@ make docker-down</code></pre>
           <table>
             <thead><tr><th>Ресурс</th><th>Ссылка</th></tr></thead>
             <tbody>
-              <tr><td>StormLab</td><td><a href="https://github.com/stormlab-tech/StormLab" target="_blank" rel="noopener noreferrer">github.com/stormlab-tech/StormLab</a></td></tr>
-              <tr><td>StormLab Discord</td><td><a href="https://github.com/stormlab-tech/stormlab-discord" target="_blank" rel="noopener noreferrer">github.com/stormlab-tech/stormlab-discord</a></td></tr>
               <tr><td>Discord-сообщество</td><td><a href="https://discord.gg/WN933MTZm" target="_blank" rel="noopener noreferrer">discord.gg/WN933MTZm</a></td></tr>
               <tr><td>Boosty</td><td><a href="https://boosty.to/lixynyt167/purchase/1865325" target="_blank" rel="noopener noreferrer">Поддержать проект</a></td></tr>
             </tbody>
