@@ -288,6 +288,7 @@
               <tr><td>Rate limit</td><td>60 запросов за 60 секунд на ключ, скользящее окно, process-local.</td></tr>
               <tr><td>CORS</td><td><code>ALLOWED_ORIGINS</code> — список через запятую. <code>OPTIONS</code> не требует ключа и не списывает квоту.</td></tr>
               <tr><td>Публичная документация</td><td><code>/docs</code>, <code>/redoc</code>, <code>/openapi.json</code>.</td></tr>
+              <tr><td>Очередь рендера PNG</td><td>Chart-маршруты сериализуют отрисовку и объединяют одинаковые параллельные запросы. Успешный ответ отдаёт <code>X-Render-Cache</code> (<code>HIT</code>/<code>MISS</code>/<code>COALESCED</code>), <code>X-Render-Wait-Ms</code> и <code>X-Render-Time-Ms</code>; все три заголовка доступны браузеру через CORS.</td></tr>
             </tbody>
           </table>
         </div>
@@ -308,9 +309,9 @@
               <tr><td><span class="method">GET</span></td><td><code>/api/geocode</code></td><td><code>X-API-Key</code></td><td>Город → координаты</td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/storm</code></td><td><code>X-API-Key</code></td><td>Отчёт по координатам</td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/storm/{city}</code></td><td><code>X-API-Key</code></td><td>Отчёт по названию города</td></tr>
-              <tr><td><span class="method">GET</span></td><td><code>/api/chart/profile</code></td><td><code>X-API-Key</code></td><td>PNG вертикального профиля</td></tr>
-              <tr><td><span class="method">GET</span></td><td><code>/api/chart/skewt</code></td><td><code>X-API-Key</code></td><td>PNG Skew-T</td></tr>
-              <tr><td><span class="method">GET</span></td><td><code>/api/chart/meteogram</code></td><td><code>X-API-Key</code></td><td>PNG severe-метеограммы на 48 часов: термодинамика, ветер/сдвиг, CAPE/CIN, STP/SCP и шкала угрозы</td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/chart/profile</code></td><td><code>X-API-Key</code></td><td>PNG вертикального профиля; заголовки <code>X-Render-*</code></td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/chart/skewt</code></td><td><code>X-API-Key</code></td><td>PNG Skew-T; заголовки <code>X-Render-*</code></td></tr>
+              <tr><td><span class="method">GET</span></td><td><code>/api/chart/meteogram</code></td><td><code>X-API-Key</code></td><td>PNG severe-метеограммы на 48 часов: термодинамика, ветер/сдвиг, CAPE/CIN, STP/SCP и шкала угрозы; заголовки <code>X-Render-*</code></td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/radar</code></td><td><code>X-API-Key</code></td><td>PNG радара</td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/radar/{city}</code></td><td><code>X-API-Key</code></td><td>PNG радара по городу</td></tr>
               <tr><td><span class="method">GET</span></td><td><code>/api/radar/meta</code></td><td><code>X-API-Key</code></td><td>Метаданные кадра RainViewer</td></tr>
@@ -343,7 +344,7 @@
               <tr><td><code>401</code></td><td>Ключ не передан, неверен или не настроен.</td></tr>
               <tr><td><code>422</code></td><td>Невалидные параметры или нет данных за время.</td></tr>
               <tr><td><code>429</code></td><td>Превышен лимит 60 запросов в минуту; есть <code>Retry-After</code>.</td></tr>
-              <tr><td><code>503</code></td><td>Источник данных или радар временно недоступен.</td></tr>
+              <tr><td><code>503</code></td><td>Источник данных или радар временно недоступен, либо перегружена очередь рендера chart-маршрута. На chart-маршрутах ответ содержит <code>Retry-After: 5</code> и <code>X-Render-Wait-Ms</code>: это перегрузка, а не ошибка данных — повторите запрос после паузы.</td></tr>
             </tbody>
           </table>
         </div>
