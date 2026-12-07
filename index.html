@@ -464,12 +464,16 @@
           </li>
           <li>
             <h3>Кулдаун</h3>
-            <p>Повторная отправка для пары канал/получатель/город подавляется на 2 часа. Для Discord кулдаун фиксируется только после подтверждения <code>sent</code> от delivery worker.</p>
+            <p>Повторная отправка одному и тому же получателю (личные сообщения или канал) для одного города подавляется на 2 часа; доставка в канал не подавляет DM того же пользователя по тому же городу. Для Discord кулдаун фиксируется только после подтверждения <code>sent</code> от delivery worker.</p>
           </li>
         </ol>
 
         <div class="callout subtle">
-          <strong>Доставка Discord.</strong> Slash-команды <code>/alert</code> и <code>/unalert</code> пишут команду в <code>subscription_commands</code>. StormLab обрабатывает её и складывает опасный отчёт в <code>alert_outbox</code>; worker отправляет DM и переводит строку в <code>sent</code>, после чего SQLite trigger пишет <code>alert_history</code>. Доставка at-least-once: сбой между DM и подтверждением может дать дубль.
+          <strong>Доставка Discord.</strong> Slash-команды <code>/alert</code> и <code>/unalert</code> пишут команду в <code>subscription_commands</code>. StormLab обрабатывает её и складывает опасный отчёт в <code>alert_outbox</code>; worker маршрутизирует строку по полю <code>target_kind</code>, отправляет личное сообщение или сообщение в подписанный канал и переводит строку в <code>sent</code>, после чего SQLite trigger пишет <code>alert_history</code>. Доставка at-least-once: сбой между отправкой и подтверждением может дать дубль.
+        </div>
+
+        <div class="callout subtle">
+          <strong>Куда доставлять.</strong> <code>/alert</code> по умолчанию подписывает автора команды на личные сообщения. Параметр <code>target:channel</code> подписывает текущий канал и требует права <code>Manage Channels</code> или <code>Administrator</code>; без них команда отвечает отказом и ничего не записывает. <code>/alerts</code> показывает подписки канала только для текущего канала.
         </div>
 
         <div class="two-column">
